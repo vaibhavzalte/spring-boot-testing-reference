@@ -9,14 +9,20 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @ExtendWith(MockitoExtension.class)
 class ProductServiceTest {
+    static Product product;
 
     @BeforeAll
     public static void setup() {
         System.out.println("Setting up ProductServiceTest -before all");
+        product = new Product();
+        product.setId(1L);
+        product.setName("Test Product");
+        product.setPrice(100.0);
     }
 
     @BeforeEach
@@ -41,10 +47,6 @@ class ProductServiceTest {
 
     @Test
     void createProduct(){
-        Product product = new Product();
-        product.setName("Test Product");
-        product.setPrice(100.0);
-
         Mockito.when(productRepository.findByName(product.getName())).thenReturn(java.util.Optional.empty());
         Mockito.when(productRepository.save(product)).thenReturn(product);
 
@@ -55,7 +57,15 @@ class ProductServiceTest {
     }
 
     @Test
-    void sampleTest(){
-        System.out.println("Sample Test");
+    void deleteProduct() {
+
+        Mockito.doNothing().when(productRepository).delete(product);
+
+        Mockito.when(productRepository.findById(1L)).thenReturn(java.util.Optional.ofNullable(product));
+        productService.deleteProduct(1L);
+
+        Mockito.verify(productRepository, Mockito.times(1)).findById(1L);
+        Mockito.verify(productRepository, Mockito.times(1)).delete(product);
+
     }
 }
