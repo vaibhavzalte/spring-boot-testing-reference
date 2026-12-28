@@ -22,7 +22,18 @@ public class ProductService {
         productRepository.findByName(product.getName()).ifPresent(p -> {
             throw new IllegalStateException("Product already exists");
         });
+        if (!validateProductName(product.getName())) {
+            throw new IllegalArgumentException("Invalid product name");
+        }
         return productRepository.save(product);
+    }
+
+    private boolean validateProductName(String name) {
+        if(name.startsWith("Prod-"))
+        {
+            return true;
+        }
+        return false;
     }
 
     public Product getProductById(Long id) {

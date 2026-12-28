@@ -9,6 +9,9 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -67,5 +70,21 @@ class ProductServiceTest {
         Mockito.verify(productRepository, Mockito.times(1)).findById(1L);
         Mockito.verify(productRepository, Mockito.times(1)).delete(product);
 
+    }
+
+    @Test
+    void validateProductNameValid() throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+        Method method = ProductService.class.getDeclaredMethod("validateProductName", String.class);
+        method.setAccessible(true);
+        Boolean invoke = (Boolean) method.invoke(productService, "Prod-1");
+        assertEquals(true, invoke);
+    }
+
+    @Test
+    void validateProductNameInvalid() throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+        Method method = ProductService.class.getDeclaredMethod("validateProductName", String.class);
+        method.setAccessible(true);
+        Boolean invoke = (Boolean) method.invoke(productService, "Box");
+        assertEquals(false, invoke);
     }
 }
