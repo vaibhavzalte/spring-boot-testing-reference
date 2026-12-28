@@ -12,8 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 class ProductServiceTest {
@@ -86,5 +85,27 @@ class ProductServiceTest {
         method.setAccessible(true);
         Boolean invoke = (Boolean) method.invoke(productService, "Box");
         assertEquals(false, invoke);
+    }
+
+    @Test
+    void checkRunTimeException(){
+        RuntimeException runtimeException = assertThrows(RuntimeException.class, () -> {
+            productService.getProductById(1L);
+        });
+        assertEquals("Product not found with id: 1", runtimeException.getMessage());
+        Mockito.verify(productRepository, Mockito.times(1)).findById(1L);
+    }
+
+    @Test
+    void createProductShouldThrowExceptionForInvalidProductName()
+    {
+        product.setName("Box");
+        Mockito.when(productRepository.findByName(product.getName())).thenReturn(java.util.Optional.empty());
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+            productService.createProduct(product);
+        });
+        assertEquals("Invalid product name", exception.getMessage());
+//        Mockito.verify(productRepository, Mockito.times(0)).save(product);
+        Mockito.verify(productRepository, Mockito.never()).save(product);
     }
 }
