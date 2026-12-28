@@ -13,6 +13,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 
 @ExtendWith(MockitoExtension.class)
 class ProductServiceTest {
@@ -106,6 +107,6 @@ class ProductServiceTest {
         });
         assertEquals("Invalid product name", exception.getMessage());
 //        Mockito.verify(productRepository, Mockito.times(0)).save(product);
-        Mockito.verify(productRepository, Mockito.never()).save(product);
+        Mockito.verify(productRepository, Mockito.never()).save(any(Product.class));
     }
 }
